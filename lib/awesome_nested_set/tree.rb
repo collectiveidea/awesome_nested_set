@@ -36,7 +36,11 @@ module CollectiveIdea #:nodoc:
         def set_left_and_rights(node)
           set_left!(node)
           # find
-          node_children(node).each { |n| set_left_and_rights(n) }
+          node_children(node).each do |child|
+            # The rows of the ancestors aren't updated yet, so the depth is counted from the loaded parents
+            child.association(:parent).target = node
+            set_left_and_rights(child)
+          end
           set_right!(node)
 
           node.save!(:validate => validate_nodes)

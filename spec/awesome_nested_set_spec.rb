@@ -758,6 +758,14 @@ describe "AwesomeNestedSet" do
     expect(before_text).to eq(Category.root.to_text)
   end
 
+  it "rebuild sets the depth of every node" do
+    Category.update_all(lft: nil, rgt: nil, depth: nil)
+    Category.rebuild!
+
+    expect(Category.where(depth: 2)).to eq([categories(:child_2_1)])
+    Category.find_each { |category| expect(category.depth).to eq(category.level) }
+  end
+
   describe ".rebuild!" do
     subject { Thing.rebuild! }
     before { Thing.update_all(children_count: 0) }
